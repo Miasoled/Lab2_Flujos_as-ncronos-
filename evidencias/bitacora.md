@@ -9,3 +9,83 @@ La prueba de humo finalizó satisfactoriamente en 0,154 segundos, con una prueba
 El resultado confirmó que las dependencias de Project Reactor y JUnit 5 se integraron correctamente y que StepVerifier verificó la emisión ordenada de los valores A y B, seguida de la finalización normal del flujo.
 
 **Punto de control 1:** Aprobado.
+
+## Fase 2. Demostración de Mono, Flux, suscripción y señales
+
+**Fecha y hora:** [Registrar hora actual].
+
+### Actividad
+
+Se preparó la clase `Demostracion.java` para comprobar la ejecución perezosa de los publicadores, la demora no bloqueante y las señales de datos y error.
+
+### Predicción
+
+Se espera que el mensaje de definición del Mono aparezca antes de la señal `onSubscribe`, debido a que la declaración del publicador no inicia su ejecución.
+
+Después de la suscripción, se espera que el hilo principal continúe ejecutándose mientras transcurre la demora de 200 ms. El Flux deberá emitir los valores 10 y 20, seguidos de una señal `onError` al procesar el número 3.
+
+No se espera observar la señal `onComplete` del Flux, debido a que el error interrumpe su ejecución. Finalmente, se espera recibir el saludo desde un hilo `parallel-N`.
+
+### Resultado observado
+
+Pendiente de ejecución.
+
+### Problema encontrado
+
+Durante la primera ejecución de la clase Demostracion se produjo un error en el plugin exec-maven-plugin, debido a que Maven intentó ejecutar la clase App, que todavía no había sido implementada.
+
+### Acción correctiva
+
+Se identificó la configuración de la clase principal en el archivo pom.xml y se decidió modificarla temporalmente para ejecutar la clase Demostracion, correspondiente a la segunda fase del laboratorio.
+
+### Verificación
+
+Pendiente de comprobar mediante una nueva ejecución.
+
+### Predicción del experimento de cancelación
+
+Se espera que al utilizar `take(1)` el consumidor reciba únicamente el primer elemento de la secuencia.
+
+Cuando `doOnCancel` se encuentre antes de `take(1)`, se espera que registre la cancelación enviada hacia la fuente. Si se encuentra después, no deberá registrar dicha señal, porque `take(1)` genera una finalización normal hacia el consumidor.
+
+Al utilizar `take(3)` con una fuente de tres elementos, se espera recibir todos los datos. Se comprobará mediante la ejecución real si se produce alguna señal de cancelación.
+
+### Resultado observado
+
+**Fecha y hora:** 06/12/2026 – 15:17:12.
+
+Se comprobó que la definición del Mono no inició su ejecución hasta establecer la suscripción. El hilo que ejecutó el método principal continuó trabajando mientras se desarrollaba la demora asíncrona.
+
+El Flux emitió los valores 10 y 20, seguido de la señal `onError` con el mensaje `falla en 3`. No se produjo la señal `onComplete`, lo que confirmó que ambas señales terminales son excluyentes.
+
+El Mono entregó su resultado desde el hilo `parallel-1`, evidenciando el comportamiento asíncrono. La ejecución finalizó con `BUILD SUCCESS`.
+
+### Problema encontrado
+
+El plugin de ejecución de Maven registró una advertencia debido a que el hilo `parallel-1` permaneció activo después de finalizar la demostración. Esta situación incrementó el tiempo total de ejecución a 16,880 segundos.
+
+### Acción correctiva propuesta
+
+Se planteó liberar los recursos compartidos de Reactor mediante `Schedulers.shutdownNow()` al finalizar el método principal, fuera de la canalización reactiva.
+
+### Resultado del experimento con take(1)
+
+En la variante A se recibió únicamente el elemento A, seguido del mensaje `cancelacion observada`. Esto confirmó que el operador `doOnCancel`, ubicado antes de `take(1)`, detectó la cancelación propagada hacia la fuente.
+
+En la variante B se recibió únicamente el elemento A, sin registrar la cancelación. Se comprobó que el observador ubicado después de `take(1)` no recibió esta señal, debido a que la canalización finalizó normalmente hacia el consumidor.
+
+### Verificación de la liberación de recursos
+
+Después de incorporar `Schedulers.shutdownNow()` al finalizar el método principal, se ejecutó nuevamente la demostración. No se observaron las advertencias anteriores relacionadas con la permanencia del hilo `parallel-1`, y se conservaron los resultados funcionales de la canalización.
+
+### Resultado del experimento con take(3)
+
+Se modificaron ambas variantes para recuperar los tres elementos de la fuente. En la variante A se recibieron los valores A, B y C, seguidos del mensaje `cancelacion observada`. En la variante B se recibieron los mismos tres valores, sin registrar la cancelación.
+
+El resultado presentó una diferencia respecto al comportamiento anticipado en la guía. Se evidenció que `take(3)` puede cancelar la suscripción aguas arriba al alcanzar exactamente el límite solicitado, incluso cuando se han recibido todos los elementos de la fuente.
+
+El experimento permitió comprender que la recepción de todos los datos no implica necesariamente que la fuente haya emitido una señal de finalización natural. Asimismo, se confirmó que la posición de `doOnCancel` determina si el operador puede observar la cancelación.
+
+**Punto de control 2:** Aprobado.
+
+
