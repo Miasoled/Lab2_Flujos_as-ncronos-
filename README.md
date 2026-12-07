@@ -31,3 +31,33 @@ Los tiempos evidenciaron que las consultas se ejecutaron secuencialmente, con de
 Las suscripciones iniciales se realizaron en el hilo que ejecutó el método main, mientras que las respuestas se procesaron mediante los hilos parallel-N.
 
 Un cambio de hilo no demuestra por sí solo que una operación sea no bloqueante, porque también podría ejecutarse una espera bloqueante en otro hilo. En el proyecto, el uso de Mono.delay y la aparición de MAIN_LIBRE antes de la primera emisión respaldaron que el hilo principal continuó ejecutándose durante la demora sin utilizar llamadas bloqueantes dentro de la canalización.
+
+## Resultados de las pruebas automatizadas
+
+Se utilizaron JUnit 5, StepVerifier, PublisherProbe y tiempo virtual para comprobar el comportamiento funcional y temporal de los publicadores reactivos.
+
+| Prueba                    | Resultado esperado                               | Resultado obtenido |
+| ------------------------- | ------------------------------------------------ | ------------------ |
+| Disponibilidad de Reactor | Emisión de dos valores                           | Aprobada           |
+| Flujo de éxito            | Tres emisiones ordenadas a los 200, 400 y 600 ms | Aprobada           |
+| Flujo de error            | Excepción en INC-002 a los 400 ms                | Aprobada           |
+| Flujo de cancelación      | Cancelación a los 200 ms sin iniciar INC-002     | Aprobada           |
+| Demora individual         | Emisión a los 200 ms                             | Aprobada           |
+| Error individual          | Excepción después de 200 ms                      | Aprobada           |
+| Ejecución perezosa        | Ausencia de trazas sin suscripción               | Aprobada           |
+
+## Pruebas de mutación
+
+| Mutación                             | Fallos obtenidos | Resultado |
+| ------------------------------------ | ---------------: | --------- |
+| Modificación del mensaje de error    |                2 | Detectada |
+| Eliminación de doOnCancel            |                1 | Detectada |
+| Reducción de la demora a 100 ms      |                5 | Detectada |
+| Sustitución de concatMap por flatMap |                3 | Detectada |
+| Restauración del código original     |                0 | Correcto  |
+
+Las cuatro mutaciones fueron detectadas satisfactoriamente. Los resultados evidenciaron que las pruebas comprobaron tanto los valores emitidos como las restricciones temporales, la propagación de excepciones, la cancelación y la ejecución secuencial.
+
+El resultado definitivo fue de siete pruebas aprobadas, cero fallos, cero errores y cero pruebas omitidas.
+
+Las salidas completas se encuentran en el directorio evidencias/.

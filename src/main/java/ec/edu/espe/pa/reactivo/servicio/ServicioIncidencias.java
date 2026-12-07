@@ -50,7 +50,6 @@ public class ServicioIncidencias {
 
     private Mono<Incidencia> buscar(String id) {
 
-        // Caso 1: fallo simulado
         if (modo == ModoSimulacion.FALLO_INC_002
                 && ID_QUE_FALLA.equals(id)) {
 
@@ -59,12 +58,10 @@ public class ServicioIncidencias {
                             "Consulta fallida: " + id));
         }
 
-        // Caso 2: incidencia existente
         if (id != null && DATOS.containsKey(id)) {
             return Mono.just(DATOS.get(id));
         }
 
-        // Caso 3: incidencia inexistente
         return Mono.error(
                 new NoSuchElementException(
                         "Incidencia no encontrada: " + id));

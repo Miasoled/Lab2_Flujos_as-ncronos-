@@ -28,29 +28,23 @@ public class FlujoResumenes {
 
         return Flux.fromIterable(IDS)
 
-                // Consultar las incidencias en orden
                 .concatMap(servicio::consultar)
 
-                // Transformar cada incidencia en un resumen
                 .map(Incidencia::resumen)
 
-                // Registrar la suscripcion
                 .doOnSubscribe(s ->
                         traza.registrar("SUSCRIPCION", null))
 
-                // Registrar los datos emitidos
                 .doOnNext(linea ->
                         traza.registrar(
                                 "DATO_EMITIDO",
                                 idDe(linea),
                                 linea))
 
-                // Registrar la finalizacion normal
                 .doOnComplete(() ->
                         traza.registrar(
                                 "FINALIZACION", null))
 
-                // Registrar los errores
                 .doOnError(error ->
                         traza.registrar(
                                 "ERROR",
@@ -59,7 +53,6 @@ public class FlujoResumenes {
                                         + ": "
                                         + error.getMessage()))
 
-                // Registrar la cancelacion
                 .doOnCancel(() ->
                         traza.registrar(
                                 "CANCELACION", null));

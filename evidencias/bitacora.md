@@ -252,4 +252,76 @@ En los tres casos, el evento MAIN_LIBRE apareció antes de la primera emisión, 
 
 **Punto de control 6:** Comportamiento funcional aprobado.
 
+## Fase 7. Pruebas automatizadas con StepVerifier y tiempo virtual
 
+**Fecha y hora:** [Registrar].
+
+### Actividad
+
+Implementación de pruebas automatizadas mediante JUnit 5, StepVerifier, tiempo virtual y PublisherProbe para comprobar el comportamiento temporal y las señales de los publicadores reactivos.
+
+### Predicción
+
+Se espera que el escenario de éxito emita las tres incidencias en intervalos de 200 ms virtuales. En el escenario de error se deberá recibir únicamente INC-001 y posteriormente una excepción IllegalStateException.
+
+En la prueba de cancelación se espera comprobar que la suscripción se cancela después de recibir la primera incidencia y que no se inicia la consulta de INC-002.
+
+Las pruebas individuales del servicio deberán confirmar la demora de 200 ms, la propagación del error y la ausencia de trazas antes de establecer una suscripción.
+
+### Explicación de expectNoEvent
+
+Cada expectNoEvent de 199 ms comprueba que no se produzca ninguna señal antes de cumplirse la demora establecida. Posteriormente, thenAwait adelanta el milisegundo restante para comprobar la emisión correspondiente.
+
+Si INC-002 comenzara anticipadamente y emitiera su resultado antes del intervalo esperado, la prueba detectaría una señal inesperada durante expectNoEvent.
+
+### Problemas encontrados durante las pruebas
+
+Durante la ejecución inicial de las pruebas automatizadas se aprobaron los tres escenarios de FlujoResumenesTest y la prueba de humo de ReactorDisponibleTest.
+
+Sin embargo, Maven informó una ejecución de cero pruebas para ServicioIncidenciasTest. Aunque la compilación finalizó correctamente, únicamente se ejecutaron cuatro de las siete pruebas requeridas.
+
+Se identificó la necesidad de revisar la ubicación del archivo, las anotaciones de JUnit 5 y la detección de pruebas mediante Maven Surefire antes de continuar con los experimentos de mutación.
+
+### Paso 7.5. Verificación de la capacidad de detección de errores
+
+**Fecha:** 07/12/2026.
+
+Se realizaron modificaciones intencionales en el código fuente para comprobar que las pruebas automatizadas detectaran comportamientos incorrectos.
+
+En la primera mutación se modificó el mensaje de la excepción correspondiente a INC-002. Se obtuvieron dos pruebas fallidas debido a que el mensaje recibido no coincidió con el esperado mediante assertEquals.
+
+En la segunda mutación se eliminó el operador doOnCancel. Se obtuvo una prueba fallida debido a la ausencia del evento CANCELACION en las trazas. La comprobación mediante PublisherProbe permitió distinguir la cancelación efectiva de su registro.
+
+En la tercera mutación se redujo la demora de 200 a 100 ms. Se obtuvieron cinco pruebas fallidas porque StepVerifier detectó señales durante los intervalos definidos mediante expectNoEvent.
+
+### Paso 7.6. Mutación de concatMap por flatMap
+
+Se sustituyó temporalmente concatMap por flatMap y se ejecutaron nuevamente las siete pruebas automatizadas.
+
+Se obtuvieron tres pruebas fallidas. En el escenario de éxito, las tres incidencias se emitieron a los 200 ms virtuales. En el escenario de error, la excepción se propagó anticipadamente. En el escenario de cancelación, se identificó que INC-002 e INC-003 habían iniciado sus consultas antes de recibir la primera incidencia.
+
+Estos resultados confirmaron que las pruebas detectaron el incumplimiento del requisito de ejecución secuencial.
+
+### Problemas encontrados y correcciones
+
+Durante los experimentos se presentaron errores de compilación asociados con la codificación UTF-8 con BOM y modificaciones incorrectas de la sintaxis mediante comandos de PowerShell.
+
+Se corrigió la codificación y se restauraron los archivos Java mediante sus implementaciones completas. Los errores de compilación no se contabilizaron como mutaciones detectadas, debido a que no permitieron ejecutar las pruebas automatizadas.
+
+Posteriormente se repitieron las mutaciones pendientes y se obtuvieron los fallos esperados.
+
+### Resultado definitivo
+
+Después de restaurar el código original, Maven ejecutó siete pruebas sin fallos, errores ni omisiones, con un tiempo total de 2,872 segundos.
+
+Se detectaron las cuatro mutaciones introducidas, alcanzando una tasa de detección del 100 % sobre los experimentos realizados.
+
+### Evidencias
+
+- evidencias/mutacion-mensaje.txt
+- evidencias/mutacion-cancelacion.txt
+- evidencias/mutacion-demora.txt
+- evidencias/mutacion-flatmap.txt
+- evidencias/mvn-test.txt
+
+**Punto de control 7: Aprobado.**
