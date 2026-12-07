@@ -88,4 +88,44 @@ El experimento permitió comprender que la recepción de todos los datos no impl
 
 **Punto de control 2:** Aprobado.
 
+## Fase 3. Modelo de dominio y registro de trazas
 
+**Fecha y hora:** [Registrar].
+
+### Actividad
+
+Implementación del modelo de incidencias mediante un enum y un record, junto con una clase destinada al registro de eventos de la canalización reactiva.
+
+### Predicción
+
+Se espera que el modelo genere correctamente el resumen de cada incidencia y rechace la creación de objetos con identificador o estado nulo.
+
+Se espera que la clase Traza registre el escenario, evento, identificador, tiempo relativo y nombre del hilo. Los eventos deberán presentar una estructura uniforme y los tiempos registrados durante la prueba no deberán disminuir.
+
+Como la comprobación inicial se realizará desde el método principal sin operadores asíncronos, se espera que ambos eventos se registren en el hilo que ejecuta dicho método.
+
+### Resultado observado
+
+Pendiente de ejecución.
+
+### Resultado observado
+
+**Fecha y hora:** 07/12/2026 – 10:13:13.
+
+Se comprobó que el record Incidencia generó correctamente el resumen `INC-002 - EN_PROCESO`. La clase Traza registró los eventos INICIO_CONSULTA y DATO_EMITIDO con tiempos relativos de 0 y 1 milisegundos, respectivamente.
+
+Ambos eventos se ejecutaron en el hilo `ec.edu.espe.pa.reactivo.PruebaModelo.main()`, debido a que esta comprobación no incorporó operaciones asíncronas. Se verificó la estructura uniforme de las columnas y la inclusión del detalle opcional.
+
+Maven compiló cinco archivos Java y finalizó con BUILD SUCCESS en 1,684 segundos.
+
+### Problemas encontrados y correcciones
+
+Inicialmente, el método resumen() devolvió un valor nulo porque su implementación estaba incompleta. Posteriormente, se produjo un error de compilación al utilizar una variable no declarada dentro de Objects.requireNonNull().
+
+Se corrigió la referencia al atributo estado, se implementó la concatenación del resumen y se completaron las operaciones de cálculo, formato, almacenamiento e impresión de las trazas.
+
+También se parametrizó la clase principal del plugin de ejecución de Maven para facilitar la ejecución de las clases temporales sin modificar repetidamente el archivo pom.xml.
+
+### Evidencias
+
+Los resultados se almacenaron en el archivo `evidencias/modelo-traza.txt`.

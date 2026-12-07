@@ -13,6 +13,7 @@
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <exec.mainClass>ec.edu.espe.pa.reactivo.Demostracion</exec.mainClass>
     </properties>
 
     <dependencyManagement>
@@ -55,14 +56,14 @@
                 <version>3.5.2</version>
             </plugin>
 
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.5.0</version>
-                <configuration>
-                    <mainClass>ec.edu.espe.pa.reactivo.Demostracion</mainClass>
-                </configuration>
-            </plugin>
+           <plugin>
+              <groupId>org.codehaus.mojo</groupId>
+              <artifactId>exec-maven-plugin</artifactId>
+              <version>3.5.0</version>
+              <configuration>
+                  <mainClass>${exec.mainClass}</mainClass>
+              </configuration>
+          </plugin>
         </plugins>
     </build>
 
