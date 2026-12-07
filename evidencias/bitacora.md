@@ -152,4 +152,54 @@ Los resultados confirmaron que Mono.delay permitió simular una demora sin bloqu
 
 Maven compiló siete archivos Java y finalizó con BUILD SUCCESS en 2,465 segundos, sin advertencias relacionadas con la permanencia de hilos.
 
-**Punto de control 4:** Aprobado.   
+**Punto de control 4:** Aprobado.
+
+## Fase 5. Flujo de resúmenes con concatMap
+
+**Fecha y hora:** [Registrar].
+
+### Actividad
+
+Construcción de una canalización reactiva para consultar las tres incidencias de manera secuencial, transformar los resultados y registrar las señales mediante los operadores doOn.
+
+### Predicción
+
+Se espera que concatMap ejecute las consultas en el orden INC-001, INC-002 e INC-003, iniciando cada una después de finalizar la anterior.
+
+Los resultados deberán emitirse aproximadamente a los 200, 400 y 600 ms desde el inicio de la secuencia de consultas. La primera suscripción deberá registrarse en el hilo principal y las emisiones posteriores podrán ejecutarse en hilos parallel-N.
+
+Al sustituir temporalmente concatMap por flatMap, se espera que las consultas se inicien de manera concurrente, reduciendo el tiempo total de ejecución, pero sin garantizar el orden de emisión.
+
+### Resultado observado
+
+Pendiente de ejecución.
+
+### Resultado observado
+
+**Fecha:** 07/12/2026.
+
+En el experimento con concatMap, las consultas de INC-001, INC-002 e INC-003 comenzaron a los 50, 281 y 488 ms, respectivamente. Los resultados se emitieron a los 276, 486 y 702 ms, manteniendo el orden establecido.
+
+Se comprobó que cada consulta comenzó después de la emisión del resultado anterior. La duración efectiva del flujo fue de 652 ms.
+
+Al sustituir temporalmente concatMap por flatMap, las tres consultas comenzaron a los 133, 138 y 139 ms, evidenciando una ejecución concurrente. El flujo finalizó con una duración efectiva de 233 ms, lo que representó una reducción del tiempo del 64,26 %.
+
+En la primera ejecución con flatMap, las incidencias se emitieron en el orden INC-003, INC-001 e INC-002. En la segunda ejecución conservaron el orden original. Esta diferencia confirmó que flatMap no garantiza el orden de emisión, aunque todas las consultas tengan la misma demora programada.
+
+También se comprobó que el hilo principal continuó ejecutándose después de la suscripción y que los resultados fueron procesados mediante los hilos parallel-N.
+
+### Comparación con la predicción
+
+Los resultados coincidieron con la predicción inicial. concatMap mantuvo la ejecución secuencial, mientras que flatMap permitió iniciar las consultas concurrentemente y presentó variaciones en el orden de emisión.
+
+### Evidencias
+
+- evidencias/concatmap.txt
+- evidencias/flatmap.txt
+- Capturas de las ejecuciones secuenciales y concurrentes.
+
+### Decisión técnica
+
+Se determinó conservar concatMap como operador definitivo, debido a que el laboratorio requiere garantizar el orden y la ejecución secuencial de las consultas.
+
+
