@@ -126,6 +126,30 @@ Se corrigió la referencia al atributo estado, se implementó la concatenación 
 
 También se parametrizó la clase principal del plugin de ejecución de Maven para facilitar la ejecución de las clases temporales sin modificar repetidamente el archivo pom.xml.
 
-### Evidencias
+### Validación de atributos nulos
 
-Los resultados se almacenaron en el archivo `evidencias/modelo-traza.txt`.
+Se comprobó que el constructor del record Incidencia rechazó la creación de objetos con identificadores o estados nulos. Las excepciones generadas presentaron los mensajes `El id es obligatorio` y `El estado es obligatorio`, respectivamente.
+
+Estos resultados confirmaron que las validaciones mediante Objects.requireNonNull() funcionaron correctamente y garantizaron que las incidencias no se construyeran con atributos obligatorios ausentes.
+
+Después de finalizar las comprobaciones, se eliminó la clase temporal PruebaModelo.java y se ejecutó mvn clean test. Se obtuvo una prueba aprobada, sin fallos ni errores, con un tiempo total de 2,603 segundos.
+
+Los cambios se registraron mediante el commit d49555d y se publicaron correctamente en el repositorio remoto.
+
+**Punto de control 3:** Aprobado.
+
+### Resultado observado
+
+**Fecha y hora:** 07/12/2026 – 10:26:17.
+
+Se comprobó que la definición del Mono no produjo registros antes de establecer la suscripción, obteniéndose cero trazas iniciales.
+
+En el modo NORMAL, la consulta de INC-001 comenzó a los 73 ms y emitió su resultado a los 289 ms, con una duración efectiva de 216 ms. El resultado se recibió desde el hilo parallel-1, mientras el hilo principal continuó ejecutándose.
+
+En el modo FALLO_INC_002, la consulta generó una excepción IllegalStateException después de 218 ms, con el mensaje Consulta fallida: INC-002, desde el hilo parallel-2.
+
+Los resultados confirmaron que Mono.delay permitió simular una demora sin bloquear el hilo y que flatMap ejecutó la búsqueda después de la espera programada.
+
+Maven compiló siete archivos Java y finalizó con BUILD SUCCESS en 2,465 segundos, sin advertencias relacionadas con la permanencia de hilos.
+
+**Punto de control 4:** Aprobado.   
