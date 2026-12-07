@@ -13,7 +13,7 @@
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <exec.mainClass>ec.edu.espe.pa.reactivo.Demostracion</exec.mainClass>
+        <exec.mainClass>ec.edu.espe.pa.reactivo.App</exec.mainClass>
     </properties>
 
     <dependencyManagement>

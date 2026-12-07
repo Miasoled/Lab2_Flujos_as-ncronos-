@@ -202,4 +202,54 @@ Los resultados coincidieron con la predicción inicial. concatMap mantuvo la eje
 
 Se determinó conservar concatMap como operador definitivo, debido a que el laboratorio requiere garantizar el orden y la ejecución secuencial de las consultas.
 
+## Fase 6. Ejecución de los tres escenarios con trazas
+
+**Fecha y hora:** [Registrar].
+
+### Actividad
+
+Implementación de la clase App mediante BaseSubscriber para controlar la recepción de datos, la finalización normal, los errores y la cancelación de la suscripción.
+
+### Predicción del escenario de éxito
+
+Se espera recibir las tres incidencias en orden, con intervalos aproximados de 200 ms. Después de recibir INC-003 deberán registrarse los eventos FINALIZACION y CONSUMIDOR_COMPLETA.
+
+### Predicción del escenario de error
+
+Se espera recibir INC-001 correctamente. Al consultar INC-002 deberá producirse una excepción IllegalStateException con el mensaje Consulta fallida: INC-002. No deberá iniciarse la consulta de INC-003 ni registrarse una finalización normal.
+
+### Predicción del escenario de cancelación
+
+Se espera que el consumidor reciba INC-001 y cancele inmediatamente la suscripción. Deberán registrarse los eventos CANCELACION y CONSUMIDOR_CANCELA, sin recibir nuevas incidencias ni señales de error o finalización normal.
+
+Durante los tres escenarios se espera que la suscripción inicial se produzca en el hilo principal y que las respuestas se procesen mediante los hilos parallel-N.
+
+### Resultados observados
+
+Pendiente de ejecución.
+
+### Resultados observados
+
+**Fecha:** 07/12/2026.
+
+**Escenario de éxito:** Se recibieron las tres incidencias en el orden establecido. La duración efectiva del flujo fue de 639 ms y se registraron los eventos FINALIZACION y CONSUMIDOR_COMPLETA a los 692 ms.
+
+**Escenario de error:** Se recibió INC-001 correctamente y la consulta de INC-002 produjo una excepción IllegalStateException con el mensaje Consulta fallida: INC-002. La duración efectiva fue de 426 ms. No se inició INC-003 ni se registró una finalización normal.
+
+**Escenario de cancelación:** El consumidor recibió INC-001 y canceló la suscripción a los 267 ms del tiempo relativo, con una duración efectiva de 208 ms. Se registraron CANCELACION y CONSUMIDOR_CANCELA. Durante los 605 ms posteriores no se observaron nuevas consultas ni emisiones.
+
+### Comparación con la predicción
+
+Los tres escenarios coincidieron con las predicciones iniciales. Se comprobó que la finalización normal, el error y la cancelación presentan comportamientos diferentes dentro de la canalización reactiva.
+
+En los tres casos, el evento MAIN_LIBRE apareció antes de la primera emisión, lo que respaldó el comportamiento no bloqueante de la demora simulada.
+
+### Evidencias
+
+- evidencias/traza-exito.txt
+- evidencias/traza-error.txt
+- evidencias/traza-cancelacion.txt
+
+**Punto de control 6:** Comportamiento funcional aprobado.
+
 
