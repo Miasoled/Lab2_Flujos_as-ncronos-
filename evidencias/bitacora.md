@@ -1,3 +1,23 @@
+# Bitácora de desarrollo — Laboratorio 2.2
+
+**Estudiante:** Jacqueline Lisseth Torres Getial  
+**Asignatura:** Programación Avanzada — NRC 32808  
+**Periodo de ejecución:** 06–07/12/2026.
+
+Las fechas corresponden a las ejecuciones conservadas. Las predicciones que no estaban documentadas se identifican como reconstrucciones retrospectivas; no se les asignó una hora inventada.
+
+## Fase 1. Preparación del proyecto Maven
+
+**Fecha:** 06/12/2026.
+
+### Actividad y predicción reconstruida
+
+Se configuró el proyecto Maven con Java 21, Reactor Core, reactor-test y JUnit 5. Se esperaba que el árbol de dependencias mostrara Reactor 3.8.9 y que la prueba de humo verificara dos emisiones y una finalización normal. Esta expectativa se reconstruyó a partir de la guía.
+
+### Problemas y correcciones
+
+La prueba de humo se ubicó inicialmente en el directorio de producción, lo que provocó errores de compilación. Se trasladó a src/test/java. Después, AppTest.java generó siete errores relacionados con junit.framework; se eliminaron las clases de ejemplo incompatibles y se conservó la prueba basada en JUnit 5. El árbol de dependencias finalizó correctamente a las 14:58:43, con Reactor Core y reactor-test 3.8.9.
+
 ### Verificación de las correcciones
 
 **Fecha y hora:** 06/12/2026 – 15:04:23.
@@ -12,8 +32,6 @@ El resultado confirmó que las dependencias de Project Reactor y JUnit 5 se inte
 
 ## Fase 2. Demostración de Mono, Flux, suscripción y señales
 
-**Fecha y hora:** [Registrar hora actual].
-
 ### Actividad
 
 Se preparó la clase `Demostracion.java` para comprobar la ejecución perezosa de los publicadores, la demora no bloqueante y las señales de datos y error.
@@ -26,10 +44,6 @@ Después de la suscripción, se espera que el hilo principal continúe ejecután
 
 No se espera observar la señal `onComplete` del Flux, debido a que el error interrumpe su ejecución. Finalmente, se espera recibir el saludo desde un hilo `parallel-N`.
 
-### Resultado observado
-
-Pendiente de ejecución.
-
 ### Problema encontrado
 
 Durante la primera ejecución de la clase Demostracion se produjo un error en el plugin exec-maven-plugin, debido a que Maven intentó ejecutar la clase App, que todavía no había sido implementada.
@@ -37,10 +51,6 @@ Durante la primera ejecución de la clase Demostracion se produjo un error en el
 ### Acción correctiva
 
 Se identificó la configuración de la clase principal en el archivo pom.xml y se decidió modificarla temporalmente para ejecutar la clase Demostracion, correspondiente a la segunda fase del laboratorio.
-
-### Verificación
-
-Pendiente de comprobar mediante una nueva ejecución.
 
 ### Predicción del experimento de cancelación
 
@@ -64,9 +74,9 @@ El Mono entregó su resultado desde el hilo `parallel-1`, evidenciando el compor
 
 El plugin de ejecución de Maven registró una advertencia debido a que el hilo `parallel-1` permaneció activo después de finalizar la demostración. Esta situación incrementó el tiempo total de ejecución a 16,880 segundos.
 
-### Acción correctiva propuesta
+### Acción correctiva
 
-Se planteó liberar los recursos compartidos de Reactor mediante `Schedulers.shutdownNow()` al finalizar el método principal, fuera de la canalización reactiva.
+Se decidió liberar los recursos compartidos de Reactor mediante `Schedulers.shutdownNow()` al finalizar el método principal, fuera de la canalización reactiva.
 
 ### Resultado del experimento con take(1)
 
@@ -90,8 +100,6 @@ El experimento permitió comprender que la recepción de todos los datos no impl
 
 ## Fase 3. Modelo de dominio y registro de trazas
 
-**Fecha y hora:** [Registrar].
-
 ### Actividad
 
 Implementación del modelo de incidencias mediante un enum y un record, junto con una clase destinada al registro de eventos de la canalización reactiva.
@@ -103,10 +111,6 @@ Se espera que el modelo genere correctamente el resumen de cada incidencia y rec
 Se espera que la clase Traza registre el escenario, evento, identificador, tiempo relativo y nombre del hilo. Los eventos deberán presentar una estructura uniforme y los tiempos registrados durante la prueba no deberán disminuir.
 
 Como la comprobación inicial se realizará desde el método principal sin operadores asíncronos, se espera que ambos eventos se registren en el hilo que ejecuta dicho método.
-
-### Resultado observado
-
-Pendiente de ejecución.
 
 ### Resultado observado
 
@@ -138,6 +142,14 @@ Los cambios se registraron mediante el commit d49555d y se publicaron correctame
 
 **Punto de control 3:** Aprobado.
 
+## Fase 4. Consulta simulada con Mono.delay
+
+**Fecha:** 07/12/2026.
+
+### Actividad y predicción reconstruida
+
+Se implementó ServicioIncidencias con los modos NORMAL y FALLO_INC_002. El comportamiento esperado era que definir la consulta no generara trazas, que la suscripción registrara INICIO_CONSULTA y que el resultado o la excepción se emitieran aproximadamente 200 ms después, sin detener el hilo principal. Esta predicción se reconstruyó a partir del requisito de la guía; no se dispone de una nota previa fechada de esta fase.
+
 ### Resultado observado
 
 **Fecha y hora:** 07/12/2026 – 10:26:17.
@@ -156,8 +168,6 @@ Maven compiló siete archivos Java y finalizó con BUILD SUCCESS en 2,465 segund
 
 ## Fase 5. Flujo de resúmenes con concatMap
 
-**Fecha y hora:** [Registrar].
-
 ### Actividad
 
 Construcción de una canalización reactiva para consultar las tres incidencias de manera secuencial, transformar los resultados y registrar las señales mediante los operadores doOn.
@@ -172,10 +182,6 @@ Al sustituir temporalmente concatMap por flatMap, se espera que las consultas se
 
 ### Resultado observado
 
-Pendiente de ejecución.
-
-### Resultado observado
-
 **Fecha:** 07/12/2026.
 
 En el experimento con concatMap, las consultas de INC-001, INC-002 e INC-003 comenzaron a los 50, 281 y 488 ms, respectivamente. Los resultados se emitieron a los 276, 486 y 702 ms, manteniendo el orden establecido.
@@ -184,7 +190,7 @@ Se comprobó que cada consulta comenzó después de la emisión del resultado an
 
 Al sustituir temporalmente concatMap por flatMap, las tres consultas comenzaron a los 133, 138 y 139 ms, evidenciando una ejecución concurrente. El flujo finalizó con una duración efectiva de 233 ms, lo que representó una reducción del tiempo del 64,26 %.
 
-En la primera ejecución con flatMap, las incidencias se emitieron en el orden INC-003, INC-001 e INC-002. En la segunda ejecución conservaron el orden original. Esta diferencia confirmó que flatMap no garantiza el orden de emisión, aunque todas las consultas tengan la misma demora programada.
+La primera ejecución se anotó como fuera de orden, pero no se conservó su registro original. La evidencia disponible (flatmap.txt) muestra INC-001 a 360 ms e INC-002 e INC-003 a 364 ms. Aunque esta ejecución conservó el orden, el inicio concurrente de las consultas demuestra que no se respetó la secuencialidad requerida. flatMap no garantiza el orden de emisión.
 
 También se comprobó que el hilo principal continuó ejecutándose después de la suscripción y que los resultados fueron procesados mediante los hilos parallel-N.
 
@@ -202,9 +208,9 @@ Los resultados coincidieron con la predicción inicial. concatMap mantuvo la eje
 
 Se determinó conservar concatMap como operador definitivo, debido a que el laboratorio requiere garantizar el orden y la ejecución secuencial de las consultas.
 
-## Fase 6. Ejecución de los tres escenarios con trazas
+**Punto de control 5:** Aprobado; se restauró concatMap y se registró el commit a03db0c.
 
-**Fecha y hora:** [Registrar].
+## Fase 6. Ejecución de los tres escenarios con trazas
 
 ### Actividad
 
@@ -223,10 +229,6 @@ Se espera recibir INC-001 correctamente. Al consultar INC-002 deberá producirse
 Se espera que el consumidor reciba INC-001 y cancele inmediatamente la suscripción. Deberán registrarse los eventos CANCELACION y CONSUMIDOR_CANCELA, sin recibir nuevas incidencias ni señales de error o finalización normal.
 
 Durante los tres escenarios se espera que la suscripción inicial se produzca en el hilo principal y que las respuestas se procesen mediante los hilos parallel-N.
-
-### Resultados observados
-
-Pendiente de ejecución.
 
 ### Resultados observados
 
@@ -254,8 +256,6 @@ En los tres casos, el evento MAIN_LIBRE apareció antes de la primera emisión, 
 
 ## Fase 7. Pruebas automatizadas con StepVerifier y tiempo virtual
 
-**Fecha y hora:** [Registrar].
-
 ### Actividad
 
 Implementación de pruebas automatizadas mediante JUnit 5, StepVerifier, tiempo virtual y PublisherProbe para comprobar el comportamiento temporal y las señales de los publicadores reactivos.
@@ -281,6 +281,10 @@ Durante la ejecución inicial de las pruebas automatizadas se aprobaron los tres
 Sin embargo, Maven informó una ejecución de cero pruebas para ServicioIncidenciasTest. Aunque la compilación finalizó correctamente, únicamente se ejecutaron cuatro de las siete pruebas requeridas.
 
 Se identificó la necesidad de revisar la ubicación del archivo, las anotaciones de JUnit 5 y la detección de pruebas mediante Maven Surefire antes de continuar con los experimentos de mutación.
+
+### Corrección y verificación de las pruebas del servicio
+
+Se reemplazó la clase de pruebas del servicio y se comprobó su detección mediante `mvn clean test '-Dtest=ServicioIncidenciasTest' '-Dsurefire.failIfNoSpecifiedTests=true' '-DfailIfNoTests=true'`. Se ejecutaron tres pruebas sin fallos. Posteriormente, `mvn clean test` ejecutó las siete pruebas correctamente el 07/12/2026 a las 14:30:27. No se determinó de manera concluyente la causa inicial de la falta de detección.
 
 ### Paso 7.5. Verificación de la capacidad de detección de errores
 
@@ -310,6 +314,15 @@ Se corrigió la codificación y se restauraron los archivos Java mediante sus im
 
 Posteriormente se repitieron las mutaciones pendientes y se obtuvieron los fallos esperados.
 
+### Mensajes de diagnóstico de las mutaciones
+
+| Cambio           | Pruebas afectadas                         | Mensaje representativo                                                                                                                               |
+| ---------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mensaje de error | Flujo de error y error individual         | expected: Consulta fallida: INC-002; but was: Error de consulta: INC-002                                                                             |
+| Sin doOnCancel   | Cancelación del flujo                     | Debe registrarse el evento CANCELACION                                                                                                               |
+| Demora de 100 ms | Tres pruebas del flujo y dos del servicio | expectation failed (expected no event: onNext(INC-001 - ABIERTA))                                                                                    |
+| flatMap          | Éxito, error y cancelación del flujo      | Unexpected completion during a no-event expectation; Unexpected error during a no-event expectation; INC-002 no debe consultarse despues de cancelar |
+
 ### Resultado definitivo
 
 Después de restaurar el código original, Maven ejecutó siete pruebas sin fallos, errores ni omisiones, con un tiempo total de 2,872 segundos.
@@ -324,4 +337,14 @@ Se detectaron las cuatro mutaciones introducidas, alcanzando una tasa de detecci
 - evidencias/mutacion-flatmap.txt
 - evidencias/mvn-test.txt
 
-**Punto de control 7: Aprobado.**
+**Punto de control 7: Aprobado.** Commit a510768 publicado en origin/main.
+
+## Fase 8. Organización de evidencias y entrega
+
+### Actividad y predicción
+
+Se revisará que el proyecto incluya pom.xml, src/, evidencias/ y README.md, y que el archivo comprimido excluya target/. Se espera que las siete pruebas vuelvan a aprobarse al extraer el ZIP en una carpeta nueva.
+
+### Estado actual
+
+Se revisaron y corrigieron la documentación y las referencias a las evidencias. La comprobación del ZIP, la última ejecución de pruebas desde la carpeta extraída y la publicación del commit de cierre están pendientes de ejecución local. Registrar aquí la fecha real, la ruta de extracción, el resultado de Maven y el identificador del commit una vez realizados.
